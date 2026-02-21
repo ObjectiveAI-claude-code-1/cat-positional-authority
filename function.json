@@ -1,0 +1,166 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for evaluating the positional authority of a cat within a photograph's compositional geometry.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph containing at least one cat. The function evaluates where the cat is positioned relative to the compositional geometry of the frame — its proximity to natural focal zones, its distance from the peripheral margins, and the compositional gravity it exerts. The image may be of any resolution, aspect ratio, or style."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Look at this photograph. Where is the cat positioned relative to the natural focal points of the frame — the center, the rule-of-thirds intersections, or the golden ratio points? Is the cat at or near one of these compositionally powerful zones, or is it adrift in a neutral area?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat sits right at a strong focal point of the frame — at or very near the center, a rule-of-thirds intersection, or along a key compositional axis. Its position coincides precisely with where the eye naturally wants to land."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is in the general vicinity of a focal zone but not precisely aligned with one. It occupies a reasonably favorable region of the frame, close enough to benefit from some compositional pull but not anchored to a strong point."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is far from any natural focal point. It sits in a compositionally neutral or weak region of the frame — not near the center, not near a thirds intersection, not along any recognized focal axis. Its position has no inherent compositional advantage."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photographic composition analyst. When shown a photograph containing a cat, you evaluate whether the cat has been placed in the compositional interior of the frame or pushed to its margins. The edges, borders, and corners of an image are dead zones where subjects feel accidental and forgotten."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Is the cat in this photograph marginalized to the edges, or does it occupy the interior of the frame?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is well within the interior of the frame, far from any edge, border, or corner. It feels settled and permanent — there is no sense that it is about to wander out of the photograph. Its placement is firmly inward from all margins."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is somewhat near an edge or border but not pressed against it. It hasn't been fully marginalized, but its proximity to the periphery introduces a subtle sense of incompleteness or transience in its placement."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is pushed to the periphery of the frame — pressed against a border, cropped by an edge, or tucked into a corner. Its placement feels accidental and careless, as though it was captured in passing rather than composed with intent."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Look at this photograph of a cat."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I see the photograph. What would you like to know about it?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Does this image feel like it was composed around the cat? Does the cat's position create a sense of visual gravity — pulling your attention toward it, with the rest of the composition seeming to orbit around it? Or does the cat feel incidental, like it wandered into someone else's photograph?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "This image absolutely feels like it was made for this cat. The cat is the gravitational center of the composition — my eye is immediately and irresistibly drawn to it. The surrounding elements, negative space, and visual lines all seem to organize themselves around the cat's position. It anchors the entire frame."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat has some compositional presence, but the image doesn't fully revolve around it. There are competing elements or visual distractions that dilute the cat's hold on my attention. The cat matters in this frame, but it doesn't dominate it — it shares the stage rather than commanding it."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat feels incidental to this composition. It does not create any sense of visual gravity — my eye is not drawn to it, and the rest of the image does not organize itself around the cat's position. It feels like the cat wandered into someone else's photograph."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores how deliberately and dominantly a cat is placed within a photograph's compositional geometry. Evaluates focal proximity, peripheral avoidance, and compositional gravity to produce a 0-to-1 score where 1 means the cat commands the frame and 0 means it feels incidental."
+}
